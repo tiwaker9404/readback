@@ -32,6 +32,14 @@ HARMLESS = {
     "number_style": "Units are shown as 12.00",
     "id_style": "The member ID is shown in groups of four",
 }
+# Written after the comparison rules were fixed, to see what they do with the unexpected.
+SURPRISES = {
+    "accents": "Accented letters are stored as question marks",
+    "hidden": "The record page does not show the units",
+    "draft": "Every value is right but the record is only a draft",
+    "name_order": "The provider is shown as Ortiz, Lena",
+    "unit_word": "Units are shown as 12 visits",
+}
 
 
 def us_date(iso):
@@ -39,7 +47,7 @@ def us_date(iso):
 
 
 class Portal:
-    """Holds the data for one run. `twist` is a key of PROBLEMS or HARMLESS."""
+    """Holds the data for one run. `twist` is a key of PROBLEMS, HARMLESS or SURPRISES."""
 
     def __init__(self, patients, twist="none"):
         self.patients = {p["mrn"]: p for p in patients}
@@ -83,6 +91,13 @@ class Portal:
             r["units"] += ".00"
         if self.twist == "id_style":
             r["member_id"] = " ".join(r["member_id"][i:i + 4] for i in range(0, len(r["member_id"]), 4))
+        if self.twist == "accents":
+            r["provider"] = r["provider"].encode("ascii", "replace").decode()
+        if self.twist == "name_order":
+            _, first, last = r["provider"].split(" ", 2)
+            r["provider"] = f"{last}, {first}"
+        if self.twist == "unit_word":
+            r["units"] += " visits"
         return r
 
     # pages
@@ -122,7 +137,9 @@ class Portal:
         record = next(r for r in self.records if r["id"] == number)
         patient, r = self.patients[record["mrn"]], self.shown(record)
         rows = [("Patient", patient["name"]), ("Date of birth", us_date(patient["dob"])),
-                ("Chart number", patient["mrn"])] + [(label, r.get(key, "")) for key, label in ROWS]
+                ("Chart number", patient["mrn"])] + [(label, r.get(key, "")) for key, label in ROWS
+                                                 if not (self.twist == "hidden" and key == "units")]
+        rows.append(("Status", "Draft" if self.twist == "draft" else "Submitted"))
         return "<h1>Authorization</h1><table>" + "".join(
             f"<tr><th>{a}</th><td>{esc(b)}</td></tr>" for a, b in rows) + "</table>"
 
@@ -172,7 +189,7 @@ def serve(portal, port=0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--twist", default="none", choices=[*PROBLEMS, *HARMLESS])
+    parser.add_argument("--twist", default="none", choices=[*PROBLEMS, *HARMLESS, *SURPRISES])
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     people = [{"mrn": "C10482", "name": "Ana Ruiz", "dob": "1984-06-09"},

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The page said Saved</title>
+<meta name="claude:search" content="A demo of readback, a tool that reopens a record after an automation fills in a form and checks that each value was really saved. Pick what a made-up clinic portal does wrong and see what was sent beside what the record says, with differences highlighted, then a benchmark and its limits.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1524);--ink:light-dark(#111b30,#eef2fb);--soft:light-dark(#4b566d,#b3bdd3);--line:light-dark(#d5dae5,#33405e);--band:light-dark(#2348a5,#1b3478);--paper:light-dark(#fff,#18213a);--mark:light-dark(#ffe14d,#ffe14d);--bar:light-dark(#2348a5,#86a6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+section>div,header>div{max-width:1080px;margin:auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:44px 0 52px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,32px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+p{max-width:66ch;margin:0 0 14px}
+#pick{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid #ffffff80;border-radius:6px;background:none;color:#fff;cursor:pointer}
+button:hover{border-color:#fff}
+button[aria-pressed=true]{background:#fff;color:#172f6d;border-color:#fff;font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+#slip{background:var(--paper);color:var(--ink);border-radius:4px;padding:22px 24px 24px}
+#story{margin-bottom:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;font-weight:400}
+thead th{border:0;font-weight:700}
+tbody th{color:var(--soft)}
+mark{background:var(--mark);color:#1b1a08;padding:2px 6px;margin-left:-6px;font-weight:700}
+#verdict{margin:18px 0 0;padding-top:16px;border-top:3px solid var(--ink);font-size:20px;line-height:1.4;max-width:none}
+section{padding:52px 0 0}
+section:last-of-type{padding-bottom:56px}
+.bars{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,1fr);gap:14px 24px;margin-top:22px;align-items:center}
+.bars b{align-self:end}
+.bars i{display:block;height:12px;background:var(--bar);margin-top:4px}
+.bars .bad i{background:var(--mark);box-shadow:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
+ul{margin:0;padding-left:1.1em;max-width:66ch}li{margin-bottom:8px}
+.foot{color:var(--soft);font-size:15px;margin-top:28px}
+a{color:inherit}
+@media(max-width:640px){body{font-size:16px}table{font-size:14px}#slip{padding:16px}.two{grid-template-columns:1fr}
+.bars{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}.bars .name{grid-column:1/-1;margin-top:12px;font-weight:700}.bars .corner{display:none}}
+</style></head><body>
+<header><div>
+<h1>The page said Saved. Was it?</h1>
+<p>An automation that fills in a clinic system can finish every step and still leave the wrong thing on the record. readback opens the record again and checks. Pick what the portal does:</p>
+<div id="pick" role="group" aria-label="What the portal does"></div>
+<div id="slip" aria-live="polite"></div>
+</div></header>
+
+<section><div>
+<h2>Most of these problems only show on the saved record</h2>
+<p>I ran one automation 320 times against a made-up clinic portal: 220 runs with a planted problem and 100 without one. In 80 of the good runs the portal reformatted something harmless, such as a phone number.</p>
+<div class="bars" id="bars"><b class="corner">How you decide it worked</b><b>Problems caught, of 220</b><b>False alarms, of 100</b></div>
+</div></section>
+
+<section><div>
+<h2>How the check works</h2>
+<div class="two">
+<p>It lists the records under the patient before the run, using the chart number. Afterwards there should be exactly one more. That catches a save that vanished, a double save, and a record left on someone else.</p>
+<p>Then it compares each value by kind. Phone punctuation may change. A leading zero in a member ID may not. If a value can't be read, a person looks at it. There is no AI in this step, so the same record always gets the same answer.</p>
+</div></div></section>
+
+<section><div>
+<h2>Where it falls short</h2>
+<p>I wrote both the problems and the check, so catching all 220 only shows that the code works as designed. To be fairer, I fixed the rules and then added five new behaviours, 20 runs each.</p>
+<ul>
+<li><b>It missed all 20 drafts.</b> Every value was right but the record was never submitted. It needs to be told which status to expect.</li>
+<li><b>It raised 40 needless alarms</b>, when “Dr. Lena Ortiz” was shown as “Ortiz, Lena” and when “16” was shown as “16 visits”.</li>
+<li>It was right to stop the other 40: garbled accents, and units missing from the record page.</li>
+</ul>
+<p style="margin-top:18px">It has never met a real clinic system or real patient data. It can't tell when the input was wrong to begin with, and someone has to list where each value is shown, once per system.</p>
+<p class="foot">Built by Ashwin. Every patient, plan and doctor here is invented. The tool reads automations in the JSON format that Optexity documents in its open-source project, and runs them with its own small runner. Optexity has no part in this demo.</p>
+</div></section>
+<script>
+{
+const cases=/*CASES*/[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+function show(c){
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===c.id));
+  const body=c.rows.map(([f,a,b,r])=>`<tr><th scope="row">${esc(f)}</th><td>${esc(a)}</td><td>${r==='different'?`<mark>${esc(b)}</mark>`:esc(b)}</td></tr>`).join('');
+  const table=c.rows.length?`<table><thead><tr><th>Field</th><th>Sent</th><th>On the record</th></tr></thead><tbody>${body}</tbody></table>`:`<p><mark>There is no new record under the right patient.</mark></p>`;
+  const verdict=c.missed?'<b>readback said: saved as sent.</b> That is wrong. The record is still a draft.':c.ok?'<b>readback said: saved as sent.</b> The new formatting means the same thing.':`<b>readback said: needs a person.</b> ${esc(c.why.join('. '))}.`;
+  $('slip').innerHTML=`<p id="story">${esc(c.story)} The page said <b>Saved</b>.</p>${table}<p id="verdict">${verdict}</p>`;
+}
+$('pick').innerHTML=cases.map(c=>`<button data-id="${c.id}">${esc(c.button)}</button>`).join('');
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(cases.find(c=>c.id===b.dataset.id))});
+show(cases[0]);
+$('bars').insertAdjacentHTML('beforeend',[['Every step finished',0,0],['The page said Saved',20,0],['Each box checked after typing',80,0],['Record compared letter by letter, dates converted',220,80],['readback',220,0]]
+ .map(([n,a,b])=>`<span class="name">${n}</span><span>${a}<i style="width:${a/2.2}%"></i></span><span class="bad">${b}<i style="width:${b}%"></i></span>`).join(''));
+}
+</script></body></html>
