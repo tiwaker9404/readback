@@ -1,0 +1,128 @@
+{
+  "url": "/",
+  "parameters": {
+    "input_parameters": {
+      "patient_name": [],
+      "dob": [],
+      "mrn": [],
+      "member_id": [],
+      "provider": [],
+      "plan": [],
+      "service_date": [],
+      "code": [],
+      "units": [],
+      "mobile": [],
+      "home": []
+    },
+    "generated_parameters": {}
+  },
+  "nodes": [
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Patient\")",
+          "input_text": "{patient_name[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "click_element": {
+          "command": "get_by_role(\"button\", name=\"Search\")"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "click_element": {
+          "command": "get_by_role(\"link\", name=\"{patient_name[0]}\").first"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Member ID\")",
+          "input_text": "{member_id[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Referring provider\")",
+          "input_text": "{provider[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "select_option": {
+          "command": "get_by_label(\"Plan\")",
+          "select_values": [
+            "{plan[0]}"
+          ]
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Service date\")",
+          "input_text": "{service_date[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Procedure code\")",
+          "input_text": "{code[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Units\")",
+          "input_text": "{units[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Mobile phone\")",
+          "input_text": "{mobile[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "input_text": {
+          "command": "get_by_label(\"Home phone\")",
+          "input_text": "{home[0]}"
+        }
+      }
+    },
+    {
+      "type": "action_node",
+      "interaction_action": {
+        "click_element": {
+          "command": "get_by_role(\"button\", name=\"Save\")"
+        }
+      }
+    }
+  ]
+}

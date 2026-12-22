@@ -1,0 +1,52 @@
+{
+  "patient_page": "/patient/{mrn[0]}",
+  "record_links": "locator(\"a.record\")",
+  "patient": {
+    "patient_name": {
+      "read": "locator(\"xpath=//tr[th='Patient']/td\")",
+      "kind": "text"
+    },
+    "dob": {
+      "read": "locator(\"xpath=//tr[th='Date of birth']/td\")",
+      "kind": "date"
+    },
+    "mrn": {
+      "read": "locator(\"xpath=//tr[th='Chart number']/td\")",
+      "kind": "id"
+    }
+  },
+  "fields": {
+    "member_id": {
+      "read": "locator(\"xpath=//tr[th='Member ID']/td\")",
+      "kind": "id"
+    },
+    "provider": {
+      "read": "locator(\"xpath=//tr[th='Referring provider']/td\")",
+      "kind": "text"
+    },
+    "plan": {
+      "read": "locator(\"xpath=//tr[th='Plan']/td\")",
+      "kind": "choice"
+    },
+    "service_date": {
+      "read": "locator(\"xpath=//tr[th='Service date']/td\")",
+      "kind": "date"
+    },
+    "code": {
+      "read": "locator(\"xpath=//tr[th='Procedure code']/td\")",
+      "kind": "id"
+    },
+    "units": {
+      "read": "locator(\"xpath=//tr[th='Units']/td\")",
+      "kind": "number"
+    },
+    "mobile": {
+      "read": "locator(\"xpath=//tr[th='Mobile phone']/td\")",
+      "kind": "phone"
+    },
+    "home": {
+      "read": "locator(\"xpath=//tr[th='Home phone']/td\")",
+      "kind": "phone"
+    }
+  }
+}
